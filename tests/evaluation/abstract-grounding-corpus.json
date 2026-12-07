@@ -1,0 +1,66 @@
+{
+  "kind": "self-authored synthetic sources; provenance simulates input routing",
+  "cases": [
+    {
+      "id": "S01",
+      "genre": "essay",
+      "provenance": "ai_edited",
+      "reader": "일반 독자",
+      "voice_sample": "종이를 접었다. 줄이 어긋났지만 다시 펴지는 않았다. 봉투에는 이름만 적었다.",
+      "source": "문을 닫은 문구점 앞에 섰다. 유리 너머 계산대에는 주인이 늘 쓰던 초록색 연필이 놓여 있었다. 나는 그 연필로 거스름돈을 계산하던 손을 기억했다.\n\n그 연필을 다시 본 일은 지난 시간이 지금과 이어지는 중요한 계기가 되었다. 그것은 단순히 남겨진 물건을 보는 일이 아니라, 없는 것과 남아 있는 것이 한자리에 있음을 알아 가는 과정이었다.\n\n나는 가게 안으로 들어가지 않았다. 유리에 비친 내 모습을 잠깐 보고 돌아섰다."
+    },
+    {
+      "id": "S02",
+      "genre": "essay",
+      "provenance": "ai_edited",
+      "reader": "일반 독자",
+      "source": "책에서 말린 나뭇잎 한 장이 떨어졌다. 잎맥은 선명했지만 어느 나무의 잎인지는 알 수 없었다. 나는 책갈피 대신 끼워 두었던 기억을 떠올렸다.\n\n나뭇잎을 발견한 일은 예전의 선택을 지금 다시 생각하는 계기가 되었다. 당시의 나와 지금의 나 사이에 달라진 것과 그대로인 것이 함께 있다는 사실은 내게 중요했다. 이것은 단순한 추억 감상이 아니라 변화를 알아 가는 여정이었다.\n\n잎은 책에 다시 끼웠다. 어느 쪽이 앞이었는지는 확인하지 않았다."
+    },
+    {
+      "id": "S03",
+      "genre": "report",
+      "provenance": "raw_ai",
+      "reader": "운영팀",
+      "source": "# 상담 창구 시범 운영\n\n상담 창구를 바꾼 뒤 첫 주의 대기 시간은 평균 24분에서 17분으로 줄었다. 같은 기간 상담 인원도 3명에서 4명으로 늘었다. 이번 집계는 창구 변경만의 효과를 확인한 것이 아니다.\n\n이러한 변화는 단순한 업무 개선을 넘어 고객 경험의 혁신이라는 중요한 의미를 지니며, 새로운 가능성의 지평을 열어 가는 과정이라고 평가한다. 다만 만족도 조사는 아직 하지 않았다. 다음 달 정식 도입 여부를 결정할 예정이다."
+    },
+    {
+      "id": "S04",
+      "genre": "essay",
+      "provenance": "human_polished",
+      "reader": "일반 독자",
+      "source": "나는 빈 의자를 창가에 두었다. 그 자리가 가장 밝아서였다.\n\n의자는 누군가를 기다리는 것처럼 보였다. 내가 기다리는 것은 아니었다. 적어도 그날은 그렇게 생각했다.\n\n저녁이 되자 의자 위로 그림자가 길어졌다. 의자를 옮길 필요는 없었다."
+    },
+    {
+      "id": "S05",
+      "genre": "translation",
+      "provenance": "raw_ai",
+      "reader": "일반 독자",
+      "translation_original": "Seeing the unfinished model was an important occasion to reconsider the plan. I did not reach a decision while looking at it. The model brought the previous design into the present discussion, without resolving the disagreement. We left the date of the next meeting open.",
+      "source": "완성되지 않은 모형을 본 일은 계획을 다시 생각하는 중요한 계기가 되었다. 나는 그것을 보는 동안 결론에 도달하지 않았다. 모형은 이전 설계를 현재 논의로 가져왔지만 의견 차이를 해소하지는 않았다. 우리는 다음 회의 날짜를 열어 두었다."
+    },
+    {
+      "id": "S06",
+      "genre": "essay",
+      "provenance": "ai_edited",
+      "reader": "일반 독자",
+      "voice_sample": "컵은 식어 있었다. 나는 한 모금 마셨다. 쓰다는 말은 하지 않았다.",
+      "source": "녹음기를 상자에서 꺼냈다. 재생 버튼은 눌리지 않았다. 어릴 때 그 녹음기로 동생의 목소리를 녹음했다는 기억이 났다.\n\n녹음기를 꺼낸 일은 그때와 지금을 이어 주는 중요한 계기였다. 목소리가 남아 있는지 알 수 없는데도, 이미 사라진 것과 아직 남은 것이 겹친다고 느꼈다. 그 느낌은 관계의 뜻을 다시 찾아가는 과정의 일부였다.\n\n수리는 맡기지 않았다. 녹음기는 상자 옆에 놓아두었다."
+    },
+    {
+      "id": "J01",
+      "genre": "essay",
+      "provenance": "ai_edited",
+      "reader": "일반 독자",
+      "voice_sample": "종이를 폈다. 모서리가 접혀 있었다. 나는 손바닥으로 한 번 눌렀다.",
+      "source": "상자에서 지도를 꺼냈다. 내가 예전에 표시한 길이 빨간 선으로 남아 있었다. 어느 해에 그 선을 그었는지는 기억나지 않았다.\n\n지도를 펼친 일은 그때의 선택을 지금 돌아보는 중요한 계기가 되었다. 이미 사라진 길과 남아 있는 길을 함께 생각하며, 달라진 것과 그대로인 것의 관계를 알아 가는 과정이었다. 이것은 단순히 길을 확인하는 일이 아니었다.\n\n나는 지도에 새 선을 긋지 않았다. 지도를 접어 상자 위에 놓았다."
+    },
+    {
+      "id": "J02",
+      "genre": "essay",
+      "provenance": "ai_edited",
+      "reader": "일반 독자",
+      "source": "엽서 뒷면에는 오래전에 내가 적은 이름이 있었다. 받는 사람의 주소는 적혀 있지 않았다. 나는 엽서를 뒤집어 바다 사진을 보았다.\n\n엽서를 다시 본 일은 예전의 내가 지금도 어떤 흔적을 남기고 있음을 생각하는 계기가 되었다. 그것은 단순한 종이 한 장이 아니라 지난 시간과 현재를 이어 주는 중요한 연결이었다. 이름이 누구의 것인지는 말하고 싶지 않았다.\n\n엽서는 봉투에 넣었다. 보내지는 않았다."
+    }
+  ],
+  "evaluation_history": "S01–S06 evaluated before an example ownership correction. J01/J02 are separate fresh sources for the corrected final instructions. These are public reusable inputs, not a permanent independent holdout."
+}

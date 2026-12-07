@@ -1,0 +1,206 @@
+{
+  "event": {
+    "contract_version": "1.0",
+    "event_type": "style_decision",
+    "project_id": "project-example",
+    "change_id": "SD-001",
+    "event_id": "event-SD-001-v1",
+    "event_hash": "sha256:995f1d3bbf84a430e9022bd53a8e503b4a1df2c4cbb9153d9835c35c1a5f1bdc",
+    "record_hash": "sha256:ed9fe2efe8244460dc2aaa6aaa066a1cc6fb437d8e7668bd3d023f8f41ebe9b9",
+    "style_decision_key": "SD-001",
+    "event_chain": {
+      "previous_event_id": null,
+      "previous_event_hash": null
+    },
+    "issuer": {
+      "kind": "skill",
+      "id": "k-humanizer"
+    },
+    "authority_ref": {
+      "kind": "user_approved",
+      "ref": "decisions/style.md#SD-001",
+      "sha256": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    },
+    "decided_at": "2026-09-08T10:00:00+09:00",
+    "supersedes": [],
+    "linked_keys": [],
+    "basis_artifact": {
+      "path": "manuscript/basis.md",
+      "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "target_artifact": {
+      "path": "manuscript/current.md",
+      "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "manifest_ref": {
+      "path": "manifests/editorial.json",
+      "sha256": "sha256:bd4388f468cbc0796a1bdb28e4c2ea17d2cfd3960028184f29e16f35e58924fa",
+      "required_asset_roles": [
+        "source_text"
+      ]
+    },
+    "ledger_ref": {
+      "path": "ledgers/SD-001.json",
+      "sha256": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "scope": {
+      "included": [
+        {
+          "surface_id": "surface-001",
+          "path": "manuscript/current.md",
+          "anchor": "heading:opening",
+          "asset_role": "source_text",
+          "applicability": "applicable",
+          "historical": false
+        }
+      ],
+      "excluded": []
+    },
+    "impact_ledger": [
+      {
+        "surface_id": "surface-001",
+        "path": "manuscript/current.md",
+        "anchor": "heading:opening",
+        "asset_role": "source_text",
+        "source_or_derivative": "source",
+        "historical": false,
+        "verdict": "updated",
+        "reason": "approved register applied",
+        "checked_by": "editor-1",
+        "checked_at": "2026-09-08T10:10:00+09:00"
+      }
+    ],
+    "verification": {
+      "status": "complete_all",
+      "checked_by": "editor-1",
+      "checked_at": "2026-09-08T10:11:00+09:00",
+      "checks": [
+        "rendered source diff"
+      ]
+    },
+    "acknowledgements": [
+      {
+        "ack_event_id": "ack-SD-001-v1",
+        "ack_event_hash": "sha256:ca0be6ed375119e8eff833cd1f915c91dcfb36a40c950b3e73522ba40e9070f4",
+        "receiver": "project-reviewer",
+        "change_id": "SD-001",
+        "event_id": "event-SD-001-v1",
+        "status": "accepted",
+        "checked_by": "editor-2",
+        "checked_at": "2026-09-08T10:12:00+09:00",
+        "target_sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "manifest_sha256": "sha256:bd4388f468cbc0796a1bdb28e4c2ea17d2cfd3960028184f29e16f35e58924fa",
+        "change_event_hash": "sha256:995f1d3bbf84a430e9022bd53a8e503b4a1df2c4cbb9153d9835c35c1a5f1bdc",
+        "ledger_sha256": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "binding_status": "current"
+      }
+    ],
+    "style_decision": {
+      "condition": "author prose only",
+      "before_example": "old form",
+      "after_example": "approved form",
+      "preserved_meaning": "claim strength and attribution"
+    }
+  },
+  "manifest": {
+    "manifest_id": "editorial-scope-v1",
+    "surfaces": [
+      {
+        "surface_id": "surface-001",
+        "path": "manuscript/current.md",
+        "anchor": "heading:opening",
+        "asset_role": "source_text",
+        "applicability": "applicable",
+        "historical": false,
+        "active": true
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "accepted-complete",
+      "status": "complete_all",
+      "ack": "accepted",
+      "valid": true
+    },
+    {
+      "id": "missing-ack-complete",
+      "status": "complete_all",
+      "ack": null,
+      "valid": false
+    },
+    {
+      "id": "pending-not-complete",
+      "status": "complete_all",
+      "ack": "pending",
+      "valid": false
+    },
+    {
+      "id": "conflict-not-complete",
+      "status": "complete_all",
+      "ack": "conflict",
+      "valid": false
+    },
+    {
+      "id": "closed-surfaces-await-receiver",
+      "status": "blocked",
+      "ack": "pending",
+      "valid": true
+    },
+    {
+      "id": "closed-surfaces-no-fabricated-receiver",
+      "status": "blocked",
+      "ack": null,
+      "valid": true
+    },
+    {
+      "id": "stale-accepted-not-complete",
+      "status": "complete_all",
+      "ack": "accepted",
+      "stale": true,
+      "valid": false
+    },
+    {
+      "id": "unreviewed-not-complete",
+      "status": "complete_all",
+      "ack": "accepted",
+      "unreviewed": true,
+      "valid": false
+    },
+    {
+      "id": "genuine-partial",
+      "status": "partial",
+      "ack": null,
+      "unreviewed": true,
+      "valid": true
+    },
+    {
+      "id": "blocked-missing-reason",
+      "status": "blocked",
+      "ack": null,
+      "missing_reason": true,
+      "valid": false
+    },
+    {
+      "id": "complete-missing-snapshot",
+      "status": "complete_all",
+      "ack": "accepted",
+      "missing_snapshot": true,
+      "valid": false
+    },
+    {
+      "id": "snapshot-wrong-hash",
+      "status": "complete_all",
+      "ack": "accepted",
+      "wrong_snapshot": true,
+      "valid": false
+    },
+    {
+      "id": "snapshot-uncovered-surface",
+      "status": "complete_all",
+      "ack": "accepted",
+      "extra_surface": true,
+      "valid": false
+    }
+  ]
+}

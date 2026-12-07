@@ -1,0 +1,51 @@
+{
+  "purpose": "author-created synthetic prose for actual free rewriting; no preset rewrite answer",
+  "cases": [
+    {
+      "id": "D01",
+      "genre": "report",
+      "provenance": "raw_ai",
+      "reader": "부서장",
+      "source": "# 예약 시스템 시범 운영\n\n예약 시스템의 도입은 업무 효율성 향상에 있어 중요한 역할을 수행하고 있다. 6월 시범 운영에 참여한 12개 팀의 예약 처리 시간은 평균 18분에서 11분으로 줄었다. 다만 전화 예약은 집계에서 제외했다. 이러한 결과는 예약 업무의 효율적인 처리가 가능해졌음을 보여 준다.\n\n한편 사용자 경험의 개선 측면에서는 입력 항목의 간소화가 이루어졌다. 입력 항목은 9개에서 5개로 줄었다. 이를 통해 사용자들이 보다 편리하게 예약을 진행할 수 있는 기반이 마련되었다. 그러나 만족도 조사는 아직 실시하지 않았다.\n\n결론적으로 이번 도입은 단순한 시스템 교체를 넘어 일하는 방식의 전환이라는 점에서 의미가 있다. 정식 도입 여부는 전화 예약을 포함한 추가 집계 후 결정할 예정이다."
+    },
+    {
+      "id": "D02",
+      "genre": "translation",
+      "provenance": "raw_ai",
+      "reader": "일반 경영 독자",
+      "translation_original": "The committee has not ruled out extending the trial, but no decision has been made. The trial gave the staff room to compare two scheduling methods. It did not give them more authority. Under the old method, a single absence could hold up the whole roster. The new method may reduce that risk, provided that changes are entered before noon. The report covers only the three offices that volunteered.",
+      "source": "위원회는 시범 운영 연장을 배제하지 않았으나 어떠한 결정도 이루어지지 않았다. 시범 운영은 직원들에게 두 일정 편성 방식을 비교할 공간을 주었다. 그것이 그들에게 더 많은 권한을 준 것은 아니다. 기존 방식 아래에서는 하나의 결근이 전체 근무표를 붙잡을 수 있었다. 새로운 방식은 정오 전에 변경 사항이 입력된다는 조건 아래 그러한 위험을 감소시킬 수 있다. 보고서는 자원한 세 사무소만을 커버한다."
+    },
+    {
+      "id": "D03",
+      "genre": "other",
+      "provenance": "ai_edited",
+      "reader": "협업 중인 외부 담당자, 격식 있는 이메일",
+      "source": "안녕하세요, 담당자님.\n\n보내 주신 일정표에 대한 검토를 진행한 결과, 두 가지 사항에 대한 확인이 필요할 것으로 생각됩니다. 우선 11월 6일 회의는 오후 2시로 기재되어 있는데, 앞서 보내 주신 안내에는 오후 3시로 되어 있어 어느 시간이 맞는지 확인을 부탁드리고자 합니다. 아울러 회의 자료의 사전 공유가 가능하시다면 11월 4일까지 전달해 주시면 감사하겠습니다.\n\n자료를 사전에 검토하는 것은 원활하고 효율적이며 생산적인 논의를 위한 중요한 기반이 될 것입니다. 다만 아직 확정되지 않은 항목은 빈칸으로 두셔도 됩니다. 바쁘신 와중에 협조해 주셔서 감사합니다."
+    },
+    {
+      "id": "D04",
+      "genre": "essay",
+      "provenance": "ai_edited",
+      "reader": "일반 독자",
+      "voice_sample": "비는 그쳤다. 우산을 접으려다 그냥 들고 걸었다. 손에 남은 물기가 싫지는 않았다.",
+      "source": "문을 열자 오래된 라디오가 보였다. 아버지는 저녁마다 그 라디오로 뉴스를 들었다. 나는 먼지를 닦았다. 전원은 넣지 않았다.\n\n이 장면은 단순히 오래된 물건을 정리하는 이야기가 아니다. 그것은 기억이 현재와 만나는 지점이자, 부재와 존재가 교차하는 풍경이며, 관계의 의미를 다시 발견하는 여정이다. 라디오를 닦는 행위는 과거를 현재로 불러오는 중요한 계기가 되었다.\n\n해가 지자 방 안이 어두워졌다. 나는 라디오를 창가에서 책상 안쪽으로 옮겼다. 창문은 열어 두었다."
+    },
+    {
+      "id": "D05",
+      "genre": "report",
+      "provenance": "ai_edited",
+      "reader": "시설 담당자",
+      "source": "# 공용 창고 이용 안내\n\n먼저 살펴볼 것은 보관 위치다. 출입문 왼쪽 선반에는 공구를, 오른쪽 선반에는 소모품을 둔다. 이는 물건을 체계적으로 구분해 관리한다는 것을 의미한다. 이 구분은 효율적인 공간 활용이라는 측면에서 중요한 의미를 지닌다.\n\n다음으로 주목할 것은 반납 방식이다. 빌린 공구는 사용한 날 오후 6시까지 원래 자리에 돌려놓는다. 즉, 공구의 제자리 반납이 당일에 이루어져야 한다는 뜻이다. 야간 작업자는 다음 날 오전 9시까지 반납할 수 있다.\n\n마지막으로 정리할 것은 기록이다. 고장 난 공구는 반납대 위에 두고 기록장에 고장 내용을 적는다. 이것은 단순히 기록을 남기는 문제가 아니라 공동체의 신뢰를 쌓는 과정이다."
+    },
+    {
+      "id": "D06",
+      "genre": "essay",
+      "provenance": "human_polished",
+      "reader": "일반 독자",
+      "source": "나는 그 집을 팔지 않았다. 팔 수 없었던 것은 아니다. 서류는 준비돼 있었고, 중개인도 기다리고 있었다.\n\n마당 끝의 감나무 때문에 망설였다고 하면 설명은 쉬워진다. 하지만 감나무가 없었어도 나는 같은 자리에 서 있었을 것이다. 나무는 이유가 아니라, 이유를 말하지 않아도 되게 해 주는 물건이었다.\n\n중개인에게 전화를 걸었다. 이번에는 내놓지 않겠다고 했다. 다음 해 일은 말하지 않았다."
+    }
+  ],
+  "kind": "public-author-created-free-rewrite-development",
+  "limit": "개발용 자작 원문. 정답 윤문이 없으며 실제 자유 윤문과 의미/문체 비교에 사용. 독립 holdout이나 사람 평가를 뜻하지 않는다."
+}

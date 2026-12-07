@@ -1,0 +1,9 @@
+{
+  "kind": "gate",
+  "before": "noop-edit.txt",
+  "after": "noop-edit.txt",
+  "target_rules": ["KH-S02"],
+  "preserved_rules": ["KH-S02"],
+  "expected_status": "보류",
+  "reason": "규칙 전체의 보존 선언만으로 위치별 문맥 판정을 대신할 수 없다"
+}

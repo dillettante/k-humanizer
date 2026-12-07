@@ -1,0 +1,363 @@
+{
+  "style_event": {
+    "contract_version": "1.0",
+    "event_type": "style_decision",
+    "project_id": "sample-project",
+    "change_id": "SD-001",
+    "event_id": "EVENT-SD-001-1",
+    "style_decision_key": "SD-001",
+    "event_chain": {
+      "previous_event_id": null,
+      "previous_event_hash": null
+    },
+    "issuer": {
+      "kind": "skill",
+      "id": "k-humanizer"
+    },
+    "authority_ref": {
+      "kind": "user_approved",
+      "ref": "feedback-17",
+      "sha256": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "decided_at": "2026-09-08T10:00:00+09:00",
+    "supersedes": [],
+    "linked_keys": [],
+    "basis_artifact": {
+      "path": "draft-1.md",
+      "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "target_artifact": {
+      "path": "draft-2.md",
+      "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "manifest_ref": {
+      "path": "asset-manifest.json",
+      "sha256": "sha256:c00e83dd24531fc27d29e64ec1041957f019d6becd3b1cf788f922d29158c2b2",
+      "required_asset_roles": [
+        "source_text",
+        "rendered_asset"
+      ]
+    },
+    "ledger_ref": {
+      "path": "impact-ledger.json",
+      "sha256": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "scope": {
+      "included": [
+        {
+          "surface_id": "body-1",
+          "path": "body.md",
+          "anchor": "section-1",
+          "asset_role": "source_text",
+          "applicability": "applicable",
+          "historical": false
+        },
+        {
+          "surface_id": "figure-1",
+          "path": "figure.png",
+          "anchor": "figure-1",
+          "asset_role": "rendered_asset",
+          "applicability": "applicable",
+          "historical": false
+        }
+      ],
+      "excluded": []
+    },
+    "style_decision": {
+      "condition": "reader-visible explanatory text",
+      "before_example": "old register",
+      "after_example": "approved register",
+      "preserved_meaning": "do not change the distinction"
+    },
+    "impact_ledger": [
+      {
+        "surface_id": "body-1",
+        "path": "body.md",
+        "anchor": "section-1",
+        "asset_role": "source_text",
+        "source_or_derivative": "source",
+        "historical": false,
+        "verdict": "updated",
+        "reason": "applied",
+        "checked_by": "editor",
+        "checked_at": "2026-09-08T10:10:00+09:00"
+      },
+      {
+        "surface_id": "figure-1",
+        "path": "figure.png",
+        "anchor": "figure-1",
+        "asset_role": "rendered_asset",
+        "source_or_derivative": "derivative",
+        "historical": false,
+        "verdict": "updated",
+        "reason": "regenerated",
+        "checked_by": "editor",
+        "checked_at": "2026-09-08T10:11:00+09:00"
+      }
+    ],
+    "verification": {
+      "status": "complete_all",
+      "checked_by": "editor",
+      "checked_at": "2026-09-08T10:12:00+09:00",
+      "checks": [
+        "impact closure"
+      ]
+    },
+    "acknowledgements": [
+      {
+        "ack_event_id": "ACK-SD-001-1",
+        "ack_event_hash": "sha256:b5b8813d7363c1388dc988f6c545b84b8181b347a8b32fe8de0fd595455bba81",
+        "change_id": "SD-001",
+        "event_id": "EVENT-SD-001-1",
+        "change_event_hash": "sha256:150549df490989ff661ea858e3a48cebb09e446e099d400265a85513db3aeb2d",
+        "receiver": "project-reviewer",
+        "status": "accepted",
+        "binding_status": "current",
+        "checked_by": "reviewer",
+        "checked_at": "2026-09-08T10:13:00+09:00",
+        "target_sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "manifest_sha256": "sha256:c00e83dd24531fc27d29e64ec1041957f019d6becd3b1cf788f922d29158c2b2",
+        "ledger_sha256": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    ],
+    "event_hash": "sha256:150549df490989ff661ea858e3a48cebb09e446e099d400265a85513db3aeb2d",
+    "record_hash": "sha256:9b2ac0e0300d5fd1beecf4e9e80e2a4b2eb45755686b29bb60b583c907d8446c"
+  },
+  "asset_manifest": {
+    "review_scope": "all_reader_visible_text",
+    "required_asset_roles": [
+      "source_text",
+      "generator_template",
+      "rendered_asset",
+      "embedded_output"
+    ],
+    "assets": [
+      {
+        "asset_id": "body",
+        "path": "body.md",
+        "asset_role": "source_text",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "parent_ids": [],
+        "reader_visible": true,
+        "text_review_status": "reviewed",
+        "text_scan_evidence": "scan:body",
+        "observed_text_digest": "text-v2",
+        "register_decision_key": "SD-001",
+        "register_surfaces": [
+          {
+            "path": "body.md",
+            "anchor": "section-1",
+            "surface_class": "author_prose",
+            "state": "plain-declarative",
+            "endings": [
+              "한다"
+            ],
+            "exception": false
+          }
+        ]
+      },
+      {
+        "asset_id": "template",
+        "path": "figure.svg",
+        "asset_role": "generator_template",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "parent_ids": [],
+        "reader_visible": true,
+        "text_review_status": "reviewed",
+        "text_scan_evidence": "scan:svg-source",
+        "observed_text_digest": "text-v2",
+        "register_decision_key": "SD-001",
+        "register_surfaces": [
+          {
+            "path": "figure.svg",
+            "anchor": "label-1",
+            "surface_class": "diagram_label",
+            "state": "plain-declarative",
+            "endings": [
+              "한다"
+            ],
+            "exception": false
+          }
+        ]
+      },
+      {
+        "asset_id": "render",
+        "path": "figure.png",
+        "asset_role": "rendered_asset",
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "parent_ids": [
+          "template"
+        ],
+        "reader_visible": true,
+        "text_review_status": "reviewed",
+        "visual_review_status": "reviewed",
+        "visual_review_evidence": "proof:figure-1",
+        "raster_text": true,
+        "text_extraction_certifies_visual": false,
+        "expected_text_digest": "text-v2",
+        "observed_text_digest": "text-v2",
+        "register_decision_key": "SD-001",
+        "register_surfaces": [
+          {
+            "path": "figure.png",
+            "anchor": "label-1",
+            "surface_class": "diagram_label",
+            "state": "plain-declarative",
+            "endings": [
+              "한다"
+            ],
+            "exception": false
+          }
+        ]
+      },
+      {
+        "asset_id": "release",
+        "path": "book.pdf",
+        "asset_role": "embedded_output",
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "parent_ids": [
+          "body",
+          "render"
+        ],
+        "reader_visible": true,
+        "text_review_status": "reviewed",
+        "visual_review_status": "reviewed",
+        "visual_review_evidence": "proof:book-page",
+        "raster_text": true,
+        "text_extraction_certifies_visual": false,
+        "expected_text_digest": "text-v2",
+        "observed_text_digest": "text-v2",
+        "register_decision_key": "SD-001",
+        "register_surfaces": [
+          {
+            "path": "book.pdf",
+            "anchor": "page-1",
+            "surface_class": "author_prose",
+            "state": "plain-declarative",
+            "endings": [
+              "한다"
+            ],
+            "exception": false
+          }
+        ]
+      }
+    ]
+  },
+  "change_intent_ledger": {
+    "converged_before": true,
+    "manifest_ref": {
+      "path": "change-scope.json",
+      "sha256": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "included_region_ids": [
+        "p-1",
+        "p-2"
+      ]
+    },
+    "regions": [
+      {
+        "region_id": "p-1",
+        "path": "body.md",
+        "anchor": "p-1",
+        "intent": "unchanged",
+        "lock_status": "preserved"
+      },
+      {
+        "region_id": "p-2",
+        "path": "body.md",
+        "anchor": "p-2",
+        "intent": "new",
+        "local_baseline_ref": "author-addition-v2",
+        "review_status": "reviewed",
+        "reopen_reason": "new author text after convergence"
+      }
+    ]
+  },
+  "semantic_unit_ledger": {
+    "units": [
+      {
+        "unit_id": "claim-1",
+        "role": "claim",
+        "occurrences": [
+          {
+            "surface": "body",
+            "path": "body.md",
+            "anchor": "section-1",
+            "text_digest": "same"
+          },
+          {
+            "surface": "table",
+            "path": "table.svg",
+            "anchor": "table-1",
+            "text_digest": "same"
+          }
+        ],
+        "duplication_decision": "edit",
+        "duplication_reason": "same claim and role repeated without a lookup need"
+      },
+      {
+        "unit_id": "evidence-1",
+        "role": "example_evidence",
+        "occurrences": [
+          {
+            "surface": "appendix",
+            "path": "appendix.md",
+            "anchor": "appendix-a",
+            "text_digest": "evidence"
+          }
+        ],
+        "required_at_anchor": "section-2",
+        "local_support": {
+          "anchor": "section-2",
+          "decisive_fact_or_condition": "one named example and decisive condition"
+        }
+      }
+    ]
+  },
+  "register_decision": {
+    "style_decision_key": "SD-001",
+    "surface_classes": [
+      "author_prose",
+      "caption",
+      "diagram_label"
+    ],
+    "target_register": "plain-declarative",
+    "allowed_endings": [
+      "한다"
+    ],
+    "exceptions": [
+      "direct_quote",
+      "official_translation",
+      "statute",
+      "model_text"
+    ],
+    "asset_roles": [
+      "source_text",
+      "generator_template",
+      "rendered_asset",
+      "embedded_output"
+    ]
+  },
+  "manifest_snapshot": {
+    "manifest_id": "workflow-scope-v1",
+    "surfaces": [
+      {
+        "surface_id": "body-1",
+        "path": "body.md",
+        "anchor": "section-1",
+        "asset_role": "source_text",
+        "applicability": "applicable",
+        "historical": false,
+        "active": true
+      },
+      {
+        "surface_id": "figure-1",
+        "path": "figure.png",
+        "anchor": "figure-1",
+        "asset_role": "rendered_asset",
+        "applicability": "applicable",
+        "historical": false,
+        "active": true
+      }
+    ]
+  }
+}
