@@ -5,11 +5,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 import sys
 
 
 STYLE_IDS = ("L", "P1", "P2", "P3", "P4", "W")
+# 표시명은 복합체로 통일하되, 같은 선택지의 과거 명칭은 호환한다.
+STYLE_ALIASES = {name: "W" for name in ("백서 통합형", "백서통합형", "백서 복합체", "백서복합체")}
 CATALOG_PATH = Path(__file__).resolve().parents[1] / "references" / "style-presets.json"
 STYLE_FIELDS = {"id", "label", "purpose", "suitable_for", "opening", "development", "ending", "guardrails"}
 LIST_FIELDS = {"suitable_for", "development", "guardrails"}
@@ -48,16 +51,32 @@ def build_plan(choice: str | None = None, task: str = "revise", execution: str =
     plan = {"schema_version": "1.0", "workflow": "style_selection", "task": task, "execution": execution,
             "scope": "current_request_only", "options": options, "selection": None,
             "status": "awaiting_user_choice", "next_action": "ask_user",
-            "question": "어떤 문체를 사용할까요? L·P1·P2·P3·P4·W 중 하나를 골라 주세요. 선택을 취소할 수도 있습니다."}
+            "question": "어떤 문체를 사용할까요? L·P1·P2·P3·P4·W 중 하나를 골라 주세요. 문체를 바꾸지 않으려면 ‘기존 검수만’을 고를 수 있습니다. ‘취소’는 이번 검수·윤문·집필을 중단합니다."}
     if choice is None or not choice.strip():
         return plan
-    selected = choice.strip()
-    if selected.casefold() in {"cancel", "취소", "기존 검수만", "선택하지 않음"}:
+    selected = re.sub(r"\s+", "", choice).upper()
+    aliases = {re.sub(r"\s+", "", name).upper(): value for name, value in STYLE_ALIASES.items()}
+    selected = aliases.get(selected, selected)
+    if selected in {"기존검수만", "기존검수만(문체변경없음)", "문체변경없음", "선택하지않음"}:
+        actions = {("revise", "review_only"): "review_without_style_change",
+                   ("revise", "apply"): "revise_without_style_change",
+                   ("draft", "review_only"): "prepare_authoring_brief_only",
+                   ("draft", "apply"): "draft_then_edit_without_selected_style"}
+        plan.update(status="no_style_change", next_action=actions[(task, execution)], question=None)
+        return plan
+    if selected in {"CANCEL", "취소", "작업취소"}:
         plan.update(status="cancelled", next_action="stop_style_selection", question=None)
         return plan
-    matches = [s for s in data["styles"] if s["id"] == selected.upper() or s["label"] == selected]
+    matches = []
+    for style in data["styles"]:
+        label = re.sub(r"\s+", "", style["label"]).upper()
+        accepted = {style["id"], label, style["id"] + label}
+        if style["id"] == "W":
+            accepted.update("W" + name for name in aliases)
+        if selected in accepted:
+            matches.append(style)
     if len(matches) != 1:
-        raise ValueError("선택이 분명하지 않습니다. 여섯 문체 중 하나를 사용자에게 확인하세요.")
+        raise ValueError("선택이 분명하지 않습니다. 여섯 문체 또는 기존 검수만 중 실제 사용자 선택을 확인하세요.")
     # 입력값 검증일 뿐, 실제 사용자의 선택·승인을 증명하는 기능은 아니다.
     plan.update(status="selected", selection=matches[0], question=None)
     actions = {("revise", "review_only"): "review_without_editing",
@@ -71,11 +90,14 @@ def build_plan(choice: str | None = None, task: str = "revise", execution: str =
 def render_text(plan: dict) -> str:
     lines = ["문체 선택 — 기존 검수와 별도", ""]
     lines.extend(f"{s['id']} | {s['label']} | {s['purpose']}" for s in plan["options"])
-    lines.append("")
+    lines.extend(["기존 검수만 | 문체 변경 없음", "취소 | 이번 검수·윤문·집필 중단", ""])
     if plan["status"] == "awaiting_user_choice":
         lines.append(plan["question"])
     elif plan["status"] == "cancelled":
-        lines.append("문체 선택을 취소했습니다. 새 문체를 적용하지 않습니다.")
+        lines.append("이번 검수·윤문·집필을 중단했습니다. 검수대장·권장 문장·본문을 만들지 않습니다.")
+    elif plan["status"] == "no_style_change":
+        lines.append("전달된 선택: 기존 검수만 — 새 문체를 적용하지 않고 요청한 범위를 진행합니다.")
+        lines.append("다음 단계: " + plan["next_action"])
     else:
         style = plan["selection"]
         lines.extend([f"전달된 선택: {style['id']} {style['label']}", f"목적: {style['purpose']}",

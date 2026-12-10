@@ -319,6 +319,14 @@
       "requires": [],
       "count_mode": "deterministic",
       "disposition": "contextual"
+    },
+    {
+      "id": "KH-S55",
+      "anchor_type": "paragraph_endings",
+      "minimum_count": 2,
+      "requires": [],
+      "count_mode": "deterministic",
+      "disposition": "contextual"
     }
   ]
 }

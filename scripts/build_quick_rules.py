@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -21,11 +22,16 @@ def build(path: Path) -> dict[str, object]:
     if len(ids) != len(rules) or len(set(ids)) != len(ids) or any(not isinstance(item, str) or not item.startswith("KH-S") for item in ids):
         raise ValueError("each rule requires a unique KH-S id")
     known_ids = set(ids)
+    taxonomy = path.with_name("ai-style-taxonomy.md")
+    if taxonomy.exists():
+        taxonomy_ids = re.findall(r"^\|\s*(KH-S\d+)\s*\|", taxonomy.read_text(encoding="utf-8"), re.MULTILINE)
+        if len(taxonomy_ids) != len(set(taxonomy_ids)):
+            raise ValueError("taxonomy rule IDs must be unique")
+        if not known_ids.issubset(set(taxonomy_ids)):
+            raise ValueError("quick rules must have matching taxonomy entries")
     for rule in rules:
         anchor_type = rule.get("anchor_type")
         if anchor_type == "regex":
-            import re
-
             re.compile(str(rule.get("pattern", "")))
         elif anchor_type == "sentence_run" and int(rule.get("minimum_run", 0)) < 2:
             raise ValueError(f"{rule['id']} requires minimum_run >= 2")
@@ -35,6 +41,9 @@ def build(path: Path) -> dict[str, object]:
                 raise ValueError(f"{rule['id']} requires a supported structural_kind")
             if kind == "emphasis_run" and int(rule.get("minimum_run", 0)) < 2:
                 raise ValueError(f"{rule['id']} requires minimum_run >= 2")
+        elif anchor_type == "paragraph_endings":
+            if int(rule.get("minimum_count", 0)) < 2:
+                raise ValueError(f"{rule['id']} requires minimum_count >= 2")
         elif anchor_type == "triadic_chain":
             pass
         elif anchor_type == "rule_cluster":

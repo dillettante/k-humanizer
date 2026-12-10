@@ -24,7 +24,7 @@ EXPECTED_CHOICES = (
     ("P2", "장면형"),
     ("P3", "성찰형"),
     ("P4", "정밀비평형"),
-    ("W", "백서 통합형"),
+    ("W", "복합체"),
 )
 ACTIONS = (
     ("revise", "review_only", "review_without_editing"),
@@ -279,7 +279,7 @@ class PlanTests(MenuAssertions, unittest.TestCase):
                     self.assert_text_menu(selector.render_text(plan))
 
     def test_cancel_values_stop_selection_without_selecting_a_fallback(self):
-        for choice in ("cancel", "CANCEL", " Cancel ", "취소", " 취소 ", "기존 검수만", "선택하지 않음"):
+        for choice in ("cancel", "CANCEL", " Cancel ", "취소", " 취소 "):
             for task, execution, _ in ACTIONS:
                 with self.subTest(choice=choice, task=task, execution=execution):
                     plan = selector.build_plan(choice, task, execution, self.catalog)
@@ -394,7 +394,7 @@ class CliTests(MenuAssertions, unittest.TestCase):
     def test_cli_cancellation_returns_a_stop_plan_and_no_files(self):
         with tempfile.TemporaryDirectory() as directory:
             cwd = Path(directory)
-            for choice in ("cancel", "취소", "기존 검수만", "선택하지 않음"):
+            for choice in ("cancel", "취소"):
                 with self.subTest(choice=choice):
                     plan = self.successful_json(self.run_cli(
                         cwd, "--choice", choice, "--task", "draft", "--execution", "apply",

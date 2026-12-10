@@ -367,6 +367,62 @@ def sentence_run_findings(
     return results
 
 
+def paragraph_ending_findings(
+    rule: dict[str, object],
+    source_text: str,
+    scan_text: str,
+    protected: list[dict[str, object]],
+    structure: list[dict[str, object]],
+) -> list[dict[str, object]]:
+    """Collect formula repetitions within one prose paragraph, never rewrite them."""
+
+    # Only named formula families: plain 다/습니다 is deliberately not a rule.
+    tail = r"(?=(?:\*\*|__)?(?:[ \t]*\[\^[^\]\n]+\])*[ \t\r]*(?:\([^()\n]{0,60}\)[ \t]*)?(?:[.!?。！？…]|$))"
+    families = (
+        ("좋다·좋겠다 계열", r"좋(?:겠)?(?:습니다|다)"),
+        ("필요하다 계열", r"(?<![가-힣])(?:필요(?:합니다|하겠습니다|하다|하겠다)|필요가\s*있(?:습니다|다))"),
+        ("바람직하다 계열", r"바람직(?:합니다|하겠습니다|하다|하겠다)"),
+        ("권장하다 계열", r"권장(?:합니다|됩니다|한다|된다)"),
+        ("수 있다 계열", r"(?:(?:할|볼|될|있을)\s*|[가-힣]+\s+)수(?:도)?\s*있(?:습니다|다)"),
+        ("것이다 계열", r"것(?:입니다|이다)"),
+        ("검토·확인하겠다 계열", r"(?:살펴보|확인하|검토하)겠(?:습니다|다)"),
+    )
+    results: list[dict[str, object]] = []
+    minimum = int(rule["minimum_count"])
+    for paragraph in structure:
+        if paragraph["kind"] != "body":
+            continue
+        start, end = int(paragraph["start"]), int(paragraph["end"])
+        raw = scan_text[start:end]
+        for family, formula in families:
+            hits = []
+            for match in re.finditer(formula + tail, raw, re.MULTILINE):
+                left, right = start + match.start(), start + match.end()
+                # Distinct list items, quotes, headings and table rows are not a
+                # shared prose paragraph even when Markdown omits blank lines.
+                line_start = max(start, scan_text.rfind("\n", start, left) + 1)
+                line_end = scan_text.find("\n", left, end)
+                line = scan_text[line_start:end if line_end < 0 else line_end]
+                date_prefix = re.match(r"^\s*\d{4}\.\s*(?:0?[1-9]|1[0-2])\.\s*(?:0?[1-9]|[12]\d|3[01])\.", line)
+                list_line = LIST_ITEM.match(line) and not date_prefix
+                if (BLOCKQUOTE.match(line) or list_line or
+                        TABLE_ROW.match(line) or HEADING.match(line) or
+                        HORIZONTAL_RULE.match(line)):
+                    continue
+                if not overlaps_protected(left, right, protected):
+                    hits.append({"start": left, "end": right})
+            if len(hits) < minimum:
+                continue
+            # A single ending anchor does not span protected text between hits.
+            anchor = hits[1]
+            item = finding(str(rule["id"]), source_text, anchor["start"], anchor["end"],
+                           f"같은 문단의 {family} 종결 {len(hits)}회 — 기능·양태를 문맥으로 확인",
+                           structure=structure, shape="문단 내 상투 종결 반복")
+            item.update(ending_family=family, repeat_count=len(hits), occurrences=hits)
+            results.append(item)
+    return results
+
+
 def triadic_chain_findings(
     rule: dict[str, object],
     source_text: str,
@@ -617,6 +673,8 @@ def scan(
                     findings.append(finding(rule_id, text, match.start(), match.end(), match.group(0), structure=structure))
         elif rule["anchor_type"] == "sentence_run":
             findings.extend(sentence_run_findings(rule, text, scan_text, protected, structure))
+        elif rule["anchor_type"] == "paragraph_endings":
+            findings.extend(paragraph_ending_findings(rule, text, scan_text, protected, structure))
         elif rule["anchor_type"] == "triadic_chain":
             findings.extend(triadic_chain_findings(rule, text, scan_text, protected, structure))
         elif rule["anchor_type"] == "structural":
