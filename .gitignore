@@ -7,3 +7,6 @@ __pycache__/
 *.py[cod]
 tmp/
 .backup-*/
+
+# 개인형 전용 참고자료는 공개 패키지에 포함하지 않는다.
+references/private-*

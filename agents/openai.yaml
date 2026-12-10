@@ -1,4 +1,4 @@
 interface:
   display_name: "K-humanizer"
-  short_description: "AI식 의미 메아리·범용 채색·번역투를 해체하는 한국어 윤문"
+  short_description: "여섯 문체 선택과 뜻·저자 목소리를 지키는 한국어 윤문"
   default_prompt: "$k-humanizer로 이 글을 표준 인간화 범위에서 검수하고, 원문·이유·권장안·보존할 뜻을 담은 검수대장을 보여 줘. 직접 반영은 하지 마."
