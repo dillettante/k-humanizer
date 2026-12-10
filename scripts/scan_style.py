@@ -403,7 +403,7 @@ def paragraph_ending_findings(
                 line_start = max(start, scan_text.rfind("\n", start, left) + 1)
                 line_end = scan_text.find("\n", left, end)
                 line = scan_text[line_start:end if line_end < 0 else line_end]
-                date_prefix = re.match(r"^\s*\d{4}\.\s*(?:0?[1-9]|1[0-2])\.\s*(?:0?[1-9]|[12]\d|3[01])\.", line)
+                date_prefix = re.match(r"^\s*\d{4}\.\s*(?:0?[1-9]|1[0-2])\.(?:\s*(?:0?[1-9]|[12]\d|3[01])\.)?", line)
                 list_line = LIST_ITEM.match(line) and not date_prefix
                 if (BLOCKQUOTE.match(line) or list_line or
                         TABLE_ROW.match(line) or HEADING.match(line) or

@@ -284,7 +284,7 @@ class PlanTests(MenuAssertions, unittest.TestCase):
                 with self.subTest(choice=choice, task=task, execution=execution):
                     plan = selector.build_plan(choice, task, execution, self.catalog)
                     self.assertEqual(plan["status"], "cancelled")
-                    self.assertEqual(plan["next_action"], "stop_style_selection")
+                    self.assertEqual(plan["next_action"], "stop_requested_work")
                     self.assertIsNone(plan["selection"])
                     self.assertIsNone(plan["question"])
                     self.assert_options(plan)
@@ -400,7 +400,7 @@ class CliTests(MenuAssertions, unittest.TestCase):
                         cwd, "--choice", choice, "--task", "draft", "--execution", "apply",
                     ))
                     self.assertEqual(plan["status"], "cancelled")
-                    self.assertEqual(plan["next_action"], "stop_style_selection")
+                    self.assertEqual(plan["next_action"], "stop_requested_work")
                     self.assertIsNone(plan["selection"])
                     self.assertIsNone(plan["question"])
                     self.assertEqual(directory_snapshot(cwd), {})

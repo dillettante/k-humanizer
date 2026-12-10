@@ -114,7 +114,7 @@ class StyleCompatibilityTests(unittest.TestCase):
                     plan = style_select.build_plan(task=task, execution=execution)
                     self.assertEqual(plan["next_action"], "ask_user")
                     self.assertEqual(plan["status"], "awaiting_user_choice")
-                    self.assertIn("기존 검수만", plan["question"])
+                    self.assertIn("문체 변경 없음", plan["question"])
                     self.assertEqual(len(plan["options"]), 6)
 
     def test_explicit_existing_review_continues_without_choosing_a_style(self):
@@ -124,19 +124,27 @@ class StyleCompatibilityTests(unittest.TestCase):
                    ("draft", "apply"): "draft_then_edit_without_selected_style"}
         for (task, execution), action in actions.items():
             with self.subTest(task=task, execution=execution):
-                plan = style_select.build_plan("기존 검수만", task, execution)
+                plan = style_select.build_plan("문체 변경 없음", task, execution)
                 self.assertEqual(plan["status"], "no_style_change")
                 self.assertEqual(plan["next_action"], action)
                 self.assertEqual(plan["execution"], execution)
                 self.assertIsNone(plan["selection"])
                 self.assertIsNone(plan["question"])
-                self.assertIn("요청한 범위를 진행", style_select.render_text(plan))
+                self.assertIn("문체 변경 없음", style_select.render_text(plan))
                 self.assertEqual(len(plan["options"]), 6)
+
+    def test_explicit_review_only_answer_cannot_authorize_edits_or_new_body(self):
+        for choice in ("기존 검수만", "기존 검수만(문체 변경 없음)", "수정 없이 검수만"):
+            for task in ("revise", "draft"):
+                with self.subTest(choice=choice, task=task):
+                    plan = style_select.build_plan(choice, task, "apply")
+                    self.assertEqual(plan["execution"], "review_only")
+                    self.assertEqual(plan["next_action"], "review_without_style_change" if task == "revise" else "prepare_authoring_brief_only")
 
     def test_cancelling_and_choosing_no_style_change_are_distinct(self):
         cancel = style_select.build_plan("취소")
-        base = style_select.build_plan("기존 검수만")
-        self.assertEqual(cancel["next_action"], "stop_style_selection")
+        base = style_select.build_plan("문체 변경 없음")
+        self.assertEqual(cancel["next_action"], "stop_requested_work")
         self.assertNotEqual(base["next_action"], cancel["next_action"])
 
     def test_paragraph_guard_is_in_every_selected_style_not_only_w(self):
@@ -155,7 +163,7 @@ class ReviewDefectRegressions(unittest.TestCase):
                 self.assertEqual(len(endings("첫 판단은 " + formula + ". 다음 판단도 " + formula + ".")), 1)
 
     def test_date_prefix_is_prose_but_a_numbered_item_remains_a_list(self):
-        for prefix in ("2026. 12. 10.까지 ", "2026. 1. 1. "):
+        for prefix in ("2026. 12. 10.까지 ", "2026. 1. 1. ", "2026. 12.경 ", "2026. 12. 중 "):
             with self.subTest(prefix=prefix):
                 self.assertEqual(len(endings(prefix + "확인하면 좋겠습니다. 보내면 좋겠습니다.")), 1)
         self.assertEqual(endings("1. 확인하면 좋겠습니다.\n2. 보내면 좋겠습니다."), [])
@@ -179,7 +187,7 @@ class ReviewDefectRegressions(unittest.TestCase):
                 self.assertEqual(style_select.build_plan(choice)["status"], "no_style_change")
         cancelled = style_select.build_plan("취소")
         self.assertIn("중단", style_select.render_text(cancelled))
-        self.assertIn("기존 검수만 |", style_select.render_text(style_select.build_plan()))
+        self.assertIn("문체 변경 없음 |", style_select.render_text(style_select.build_plan()))
 
     def test_taxonomy_ids_are_unique_and_executable_rules_have_matching_rows(self):
         import json, re

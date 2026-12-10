@@ -51,13 +51,17 @@ def build_plan(choice: str | None = None, task: str = "revise", execution: str =
     plan = {"schema_version": "1.0", "workflow": "style_selection", "task": task, "execution": execution,
             "scope": "current_request_only", "options": options, "selection": None,
             "status": "awaiting_user_choice", "next_action": "ask_user",
-            "question": "어떤 문체를 사용할까요? L·P1·P2·P3·P4·W 중 하나를 골라 주세요. 문체를 바꾸지 않으려면 ‘기존 검수만’을 고를 수 있습니다. ‘취소’는 이번 검수·윤문·집필을 중단합니다."}
+            "question": "어떤 문체를 사용할까요? L·P1·P2·P3·P4·W 중 하나를 골라 주세요. 문체를 바꾸지 않으려면 ‘문체 변경 없음’을 고를 수 있습니다. 원래 요청한 작업 범위는 유지합니다. ‘취소’는 이번 검수·윤문·집필을 중단합니다."}
     if choice is None or not choice.strip():
         return plan
     selected = re.sub(r"\s+", "", choice).upper()
     aliases = {re.sub(r"\s+", "", name).upper(): value for name, value in STYLE_ALIASES.items()}
     selected = aliases.get(selected, selected)
-    if selected in {"기존검수만", "기존검수만(문체변경없음)", "문체변경없음", "선택하지않음"}:
+    review_only_choice = selected in {"기존검수만", "기존검수만(문체변경없음)", "수정없이검수만"}
+    if review_only_choice or selected in {"문체변경없음", "문체변경없음(원래요청한작업계속)", "선택하지않음"}:
+        if review_only_choice:
+            execution = "review_only"
+            plan["execution"] = execution
         actions = {("revise", "review_only"): "review_without_style_change",
                    ("revise", "apply"): "revise_without_style_change",
                    ("draft", "review_only"): "prepare_authoring_brief_only",
@@ -65,7 +69,7 @@ def build_plan(choice: str | None = None, task: str = "revise", execution: str =
         plan.update(status="no_style_change", next_action=actions[(task, execution)], question=None)
         return plan
     if selected in {"CANCEL", "취소", "작업취소"}:
-        plan.update(status="cancelled", next_action="stop_style_selection", question=None)
+        plan.update(status="cancelled", next_action="stop_requested_work", question=None)
         return plan
     matches = []
     for style in data["styles"]:
@@ -76,7 +80,7 @@ def build_plan(choice: str | None = None, task: str = "revise", execution: str =
         if selected in accepted:
             matches.append(style)
     if len(matches) != 1:
-        raise ValueError("선택이 분명하지 않습니다. 여섯 문체 또는 기존 검수만 중 실제 사용자 선택을 확인하세요.")
+        raise ValueError("선택이 분명하지 않습니다. 여섯 문체 또는 문체 변경 없음 중 실제 사용자 선택을 확인하세요.")
     # 입력값 검증일 뿐, 실제 사용자의 선택·승인을 증명하는 기능은 아니다.
     plan.update(status="selected", selection=matches[0], question=None)
     actions = {("revise", "review_only"): "review_without_editing",
@@ -90,13 +94,13 @@ def build_plan(choice: str | None = None, task: str = "revise", execution: str =
 def render_text(plan: dict) -> str:
     lines = ["문체 선택 — 기존 검수와 별도", ""]
     lines.extend(f"{s['id']} | {s['label']} | {s['purpose']}" for s in plan["options"])
-    lines.extend(["기존 검수만 | 문체 변경 없음", "취소 | 이번 검수·윤문·집필 중단", ""])
+    lines.extend(["문체 변경 없음 | 원래 요청한 작업 계속", "취소 | 이번 검수·윤문·집필 중단", ""])
     if plan["status"] == "awaiting_user_choice":
         lines.append(plan["question"])
     elif plan["status"] == "cancelled":
         lines.append("이번 검수·윤문·집필을 중단했습니다. 검수대장·권장 문장·본문을 만들지 않습니다.")
     elif plan["status"] == "no_style_change":
-        lines.append("전달된 선택: 기존 검수만 — 새 문체를 적용하지 않고 요청한 범위를 진행합니다.")
+        lines.append("전달된 선택: 문체 변경 없음 — 새 문체를 적용하지 않고 허용된 범위를 진행합니다.")
         lines.append("다음 단계: " + plan["next_action"])
     else:
         style = plan["selection"]
