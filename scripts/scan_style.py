@@ -17,7 +17,7 @@ from protected_spans import custom_values, overlaps_protected, protected_spans
 SCRIPT_DIR = Path(__file__).resolve().parent
 RULES_PATH = SCRIPT_DIR.parent / "references" / "quick-rules.json"
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
-FENCED_CODE = re.compile(r"(?ms)^```[^\n]*\n.*?^```[ \t]*$")
+FENCED_CODE = re.compile(r"(?ms)^ {0,3}(?P<fence>(?P<marker>`|~)(?P=marker){2,})(?!(?P=marker))[^\n]*\n.*?^ {0,3}(?P=fence)(?P=marker)*[ \t]*\r?$")
 PROTECT_START = re.compile(r"<!--\s*k-humanizer:protect-start\s*-->", re.IGNORECASE)
 PROTECT_END = re.compile(r"<!--\s*k-humanizer:protect-end\s*-->", re.IGNORECASE)
 PROVENANCES = ("raw_ai", "ai_edited", "human_draft", "rule_guided_draft", "human_polished", "unknown")
