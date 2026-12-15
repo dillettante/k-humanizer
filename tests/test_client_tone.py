@@ -53,3 +53,11 @@ def test_review_can_detect_a_new_instruction_in_the_rewrite():
     result = gate("회신을 권합니다.", "회신하십시오.", ["KH-S56"], translation_source=False)
     assert "KH-S56" in result["target_regressions"]
     assert result["status"] == "보류"
+
+
+def test_formal_variants_and_assumptions_about_knowledge():
+    text = ("잘 아시겠지만, 검토 바랍니다.\n확인하시기를 바랍니다.\n"
+            "확인하시길 바랍니다.\n제출하십시오; 회신하시기 바랍니다:")
+    assert [h["line"] for h in cues(text)] == [1, 1, 2, 3, 4, 4]
+    assert not cues("좋은 하루 보내세요. 새해 복 많이 받으세요. 안녕하세요. "
+                    "계약에 따라 두 계정을 구분해야 합니다.")
