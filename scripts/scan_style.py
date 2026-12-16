@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from bisect import bisect_right
 import json
 import re
@@ -162,6 +163,31 @@ def non_prose_mask(text: str) -> tuple[str, dict[str, int]]:
     masked, comments = mask_preserving_offsets(text, HTML_COMMENT)
     masked, code_blocks = mask_preserving_offsets(masked, FENCED_CODE)
     return masked, {"html_comments": comments, "fenced_code_blocks": code_blocks}
+
+
+# KH-S31 is a contextual judgement. Locations are reading aids, not gate findings.
+QUESTION_END = re.compile(r"[가-힣]{1,32}[.…]*[ \t]*[?？]+")
+QUESTION_SKIP = re.compile(
+    r"`+[^\n`]*`+|https?://\S+|\]\([^\n)]*\)|'[^'\n]+'|"
+    r"<(pre|code)\b[^>]*>.*?</\1\s*>|^(?: {4}|\t)[^\n]*",
+    re.IGNORECASE | re.DOTALL | re.MULTILINE,
+)
+
+
+def question_locations(scan_text: str, protected: list[dict[str, object]]) -> list[dict]:
+    visible, _ = mask_preserving_offsets(scan_text, QUESTION_SKIP)
+    hits = []
+    offset = 0
+    for line_no, line in enumerate(visible.splitlines(keepends=True), 1):
+        for match in QUESTION_END.finditer(line):
+            start, end = offset + match.start(), offset + match.end()
+            if overlaps_protected(start, end, protected):
+                continue
+            kind = "heading" if HEADING.match(line) else "table" if TABLE_ROW.match(line) else "body"
+            hits.append({"line": line_no, "kind": kind, "start": start, "end": end,
+                         "evidence": match.group()})
+        offset += len(line)
+    return hits
 
 
 def input_warnings(text: str) -> list[str]:
@@ -726,6 +752,8 @@ def scan(
         "kind": "style-candidate-scan",
         "translation_source": translation_source,
         "provenance": provenance,
+        "input_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        "characters": len(text),
         "scanned_rules": scanned,
         "skipped_rules": skipped,
         "scope_warnings": scope_warnings,
@@ -742,6 +770,7 @@ def scan(
         "allowed_cross_document_repeats": allowed_repeats,
         "per_sentence_rule_distribution": sentence_rule_distribution(active_findings),
         "structural_summary": {
+            "question_locations": question_locations(scan_text, protected),
             "paragraph_count": len(structure),
             "body_paragraph_count": sum(item["kind"] == "body" for item in structure),
             "paragraph_rhythm": paragraph_rhythm(structure, scan_text),
@@ -806,7 +835,9 @@ def scan_manifest(
         )
         receipt.update(
             {
-                "characters": len(document_text),
+                "characters": result["characters"],
+                "input_sha256": result["input_sha256"],
+                "question_locations": result["structural_summary"]["question_locations"],
                 "finding_count": len(result["findings"]),
                 "candidate_finding_count": sum(result["counts"].values()),
                 "allowed_finding_count": sum(result["allowed_counts"].values()),
@@ -869,6 +900,7 @@ def main() -> int:
     source.add_argument("--input", type=Path, help="검사할 UTF-8 텍스트 파일")
     source.add_argument("--text", help="검사할 텍스트")
     source.add_argument("--manifest", type=Path, help="다파일 검사 manifest JSON")
+    parser.add_argument("--scope-note", help="이번 판본의 실제 검사 범위와 제외 부분을 기록 (자기 기재)")
     parser.add_argument("--translation-source", action="store_true", help="대조할 번역 원문이 제공되었음을 표시")
     parser.add_argument("--provenance", choices=PROVENANCES, default="unknown", help="입력의 작성·편집 내력")
     parser.add_argument("--protect-file", type=Path, help="줄마다 추가 보호할 문자열")
@@ -880,6 +912,8 @@ def main() -> int:
     else:
         text = args.input.read_bytes().decode("utf-8") if args.input else str(args.text)
         result = scan(text, translation_source=args.translation_source, provenance=args.provenance, extra_values=custom_values(args.protect_file), allow_profile=load_allow_profile(args.allow_profile))
+    if args.scope_note:
+        result["scope_note"] = args.scope_note
     rendered = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(rendered, encoding="utf-8")

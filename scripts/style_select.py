@@ -43,6 +43,10 @@ def load_catalog(path: Path = CATALOG_PATH) -> dict:
     return validate_catalog(json.loads(path.read_text(encoding="utf-8")))
 
 
+def menu_row(option: dict) -> str:
+    return f"{option['id']} | {option['label']} | {option['purpose']}"
+
+
 def build_plan(choice: str | None = None, task: str = "revise", execution: str = "review_only", catalog: dict | None = None) -> dict:
     if task not in {"revise", "draft"} or execution not in {"review_only", "apply"}:
         raise ValueError("지원하지 않는 작업 또는 실행 방식입니다.")
@@ -58,7 +62,7 @@ def build_plan(choice: str | None = None, task: str = "revise", execution: str =
     aliases = {re.sub(r"\s+", "", name).upper(): value for name, value in STYLE_ALIASES.items()}
     selected = aliases.get(selected, selected)
     review_only_choice = selected in {"기존검수만", "기존검수만(문체변경없음)", "수정없이검수만"}
-    if review_only_choice or selected in {"문체변경없음", "문체변경없음(원래요청한작업계속)", "선택하지않음"}:
+    if review_only_choice or selected in {"문체변경없음", "문체변경없음(원래요청한작업계속)", "선택하지않음", "문체변경없음|원래요청한작업계속"}:
         if review_only_choice:
             execution = "review_only"
             plan["execution"] = execution
@@ -68,15 +72,20 @@ def build_plan(choice: str | None = None, task: str = "revise", execution: str =
                    ("draft", "apply"): "draft_then_edit_without_selected_style"}
         plan.update(status="no_style_change", next_action=actions[(task, execution)], question=None)
         return plan
-    if selected in {"CANCEL", "취소", "작업취소"}:
+    if selected in {"CANCEL", "취소", "작업취소", "취소|이번검수·윤문·집필중단"}:
         plan.update(status="cancelled", next_action="stop_requested_work", question=None)
         return plan
     matches = []
     for style in data["styles"]:
         label = re.sub(r"\s+", "", style["label"]).upper()
         accepted = {style["id"], label, style["id"] + label}
+        # Match complete catalog rows, never infer consent from a prefix or arbitrary suffix.
+        accepted.add(re.sub(r"\s+", "", menu_row(style)).upper())
+        accepted.add(style["id"] + label + "—" + re.sub(r"\s+", "", style["purpose"]).upper())
+        accepted.add(f"{style['id']}({label})")
         if style["id"] == "W":
             accepted.update("W" + name for name in aliases)
+            accepted.update(f"W({name})" for name in aliases)
         if selected in accepted:
             matches.append(style)
     if len(matches) != 1:
@@ -93,7 +102,7 @@ def build_plan(choice: str | None = None, task: str = "revise", execution: str =
 
 def render_text(plan: dict) -> str:
     lines = ["문체 선택 — 기존 검수와 별도", ""]
-    lines.extend(f"{s['id']} | {s['label']} | {s['purpose']}" for s in plan["options"])
+    lines.extend(menu_row(s) for s in plan["options"])
     lines.extend(["문체 변경 없음 | 원래 요청한 작업 계속", "취소 | 이번 검수·윤문·집필 중단", ""])
     if plan["status"] == "awaiting_user_choice":
         lines.append(plan["question"])
