@@ -47,6 +47,15 @@ def menu_row(option: dict) -> str:
     return f"{option['id']} | {option['label']} | {option['purpose']}"
 
 
+MAIL_CHECK = (
+    "메일·업무 메시지일 때만 references/correspondence.md를 읽는다. 수신자의 마지막 질문과 작성 지시를 대조한다. "
+    "원문과 답장을 각각 읽고 누가 무엇을 어느 조건에서 할지, 들은 말과 직접 확인한 사실이 같은지 확인한다. "
+    "파일은 scan_style.py --mail-brief와 verify_style_gate.py --meaning-brief로 위치를 찾는다. "
+    "검수만 맡았으면 오해와 대안을 짚고, 직접 반영이면 원래 뜻을 지킨 본문을 먼저 제시한다. "
+    "권한 없이 바뀐 말은 되돌리고 검수 설명을 본문에 섞지 않는다."
+)
+
+
 def build_plan(choice: str | None = None, task: str = "revise", execution: str = "review_only", catalog: dict | None = None) -> dict:
     if task not in {"revise", "draft"} or execution not in {"review_only", "apply"}:
         raise ValueError("지원하지 않는 작업 또는 실행 방식입니다.")
@@ -70,7 +79,7 @@ def build_plan(choice: str | None = None, task: str = "revise", execution: str =
                    ("revise", "apply"): "revise_without_style_change",
                    ("draft", "review_only"): "prepare_authoring_brief_only",
                    ("draft", "apply"): "draft_then_edit_without_selected_style"}
-        plan.update(status="no_style_change", next_action=actions[(task, execution)], question=None)
+        plan.update(status="no_style_change", next_action=actions[(task, execution)], question=None, mail_check=MAIL_CHECK)
         return plan
     if selected in {"CANCEL", "취소", "작업취소", "취소|이번검수·윤문·집필중단"}:
         plan.update(status="cancelled", next_action="stop_requested_work", question=None)
@@ -91,7 +100,7 @@ def build_plan(choice: str | None = None, task: str = "revise", execution: str =
     if len(matches) != 1:
         raise ValueError("선택이 분명하지 않습니다. 여섯 문체 또는 문체 변경 없음 중 실제 사용자 선택을 확인하세요.")
     # 입력값 검증일 뿐, 실제 사용자의 선택·승인을 증명하는 기능은 아니다.
-    plan.update(status="selected", selection=matches[0], question=None)
+    plan.update(status="selected", selection=matches[0], question=None, mail_check=MAIL_CHECK)
     actions = {("revise", "review_only"): "review_without_editing",
                ("revise", "apply"): "revise_with_selected_style",
                ("draft", "review_only"): "prepare_authoring_brief_only",
@@ -120,6 +129,8 @@ def render_text(plan: dict) -> str:
         lines.append("보호:")
         lines.extend("- " + s for s in style["guardrails"])
         lines.append("다음 단계: " + plan["next_action"])
+    if plan.get("mail_check"):
+        lines.append(plan["mail_check"])
     return "\n".join(lines)
 
 

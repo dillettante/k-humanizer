@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 
-from protected_spans import custom_values, missing_values, protected_spans
+from protected_spans import custom_values, missing_spans, notation_changes, protected_spans
 
 
 # A newline can separate Word paragraphs. Never infer soft wrapping from the text.
@@ -27,7 +27,8 @@ def binding_locations(text: str, anchor: str, companion: str) -> list[dict]:
 
 def verify(before: str, after: str, extra_values: list[str] | None = None,
            *, keep_together: list[tuple[str, str]] | None = None) -> dict[str, object]:
-    missing = missing_values(before, after, extra_values)
+    original, current = protected_spans(before, extra_values), protected_spans(after, extra_values)
+    missing = missing_spans(original, current)
     checks = []
     unsupported = keep_together and (UNSUPPORTED.search(before) or UNSUPPORTED.search(after))
     for anchor, companion in keep_together or []:
@@ -51,9 +52,10 @@ def verify(before: str, after: str, extra_values: list[str] | None = None,
         "kind": "protected-span-verification",
         "status": "보류" if missing or any(not check["ok"] for check in checks) else "통과",
         "binding_checks": checks,
-        "before_protected_span_count": len(protected_spans(before, extra_values)),
+        "before_protected_span_count": len(original),
         "missing": missing,
-        "limit": "보호값과 지정한 문구 쌍의 공존만 확인한다. 실제 귀속·의미·새 사실은 별도로 읽는다.",
+        "notation_changes": notation_changes(original, current),
+        "limit": "원문 표기가 달라지면 같은 금액·기간으로 보이는 표기 변경도 보류한다. 지정 문구 쌍은 같은 행에 있는지만 본다. 실제 귀속·의미·새 사실은 별도로 읽는다.",
     }
 
 

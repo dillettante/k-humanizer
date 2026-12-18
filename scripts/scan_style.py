@@ -190,6 +190,195 @@ def question_locations(scan_text: str, protected: list[dict[str, object]]) -> li
     return hits
 
 
+# Separate reading list for customer correspondence. A title can be appropriate as is.
+MAIL_NUMBER = re.compile(r"^(?:\d{1,2}[.)]|[가나다라마바사아자차카타파하]\.)[ \t]+")
+MAIL_STRONG = re.compile(r"^(\*\*|__)((?:(?!\1).)+)\1$")
+MAIL_HEADER = re.compile(
+    r"(?im)^[ \t]*(?:보낸 사람|보낸 날짜|받는 사람|제목|참조|수신|발신|from|sent|to|cc|subject)"
+    r"[ \t]*[:：][^\n]*"
+)
+MAIL_SKIP = re.compile(r"^(?:[-+*]\s|[>|])")
+# A negative ending may be separated from its predicate by a space. Keep the
+# whole qualification in the reading aid, including double negatives.
+_NEG = r"(?:[ \t]+(?:않|아니|못|없)[가-힣]*)?"
+_KNOW = (
+    r"(?:몰랐|모르셨|알았|알고\s*있었|(?:인식|인지|예견)(?:했|하였)|"
+    r"(?:알|인식하|인지하|예견하)지\s*못(?:했|하였))"
+    r"(?:거나\s*알\s*수\s*있[가-힣]*"
+    r"|다고(?:는)?\s*(?:(?:보기|하기|단정하기|인정하기)[는가도]?\s*어렵[가-힣]*"
+    r"|(?:볼|단정할|인정할)\s*수[는도]?\s*없[가-힣]*)"
+    r"|(?:다고\s*볼|을)\s*가능성(?:이\s*(?:높|낮|크|큽|작)[가-힣]*"
+    r"|을\s*배제하기[는도]?\s*어렵[가-힣]*))"
+)
+MAIL_WORDING = re.compile(
+    r"(?P<assumption>당연한\s*(?:말씀이지만|얘기지만|이야기지만)|(?:이미|잘|다들)\s*아시(?:겠지만|다시피)"
+    r"|알고\s*계시리라\s*(?:믿|생각)[가-힣]*)"
+    r"|(?P<subject_link>(?<!\w)[가-힣A-Za-z0-9]{1,18}[이가은는]\s+[가-힣A-Za-z0-9]{1,18}에(?:게)?)"
+    r"(?=[^.!?。|]{1,36}(?:지급|송금|납부|제공|인도|발송)할[^.!?。|]{1,40}(?:사정|사실|점)"
+    r"(?:을|이|에)\s*(?:알|몰|인식|인지))"
+    r"|(?P<task_link>(?:확인|검토|점검)하(?:되|고))(?=[^.!?。|]{1,65}(?:하시|해\s*주|하셔|십시오))"
+    r"|(?P<no_reply>아직\s*(?:전해\s*)?(?:듣|받|전달받|확인하)지\s*못(?:했|하였)습니다)(?=[.。]|$)"
+    rf"|(?P<knowledge_judgment>{_KNOW}{_NEG})"
+    r"|(?P<qualification>단정할\s*수[는도]?\s*없[가-힣]*)"
+    r"|(?P<prompt>(?:그렇다면[ \t]+)?(?:왜[ \t]+(?:중요|그럴)|어떻게[ \t]+(?:될|할)"
+    r"|무엇을[ \t]+해야|무엇이[ \t]+달라질)[가-힣]*까요[?？]?)"
+    r"|(?P<lead_in>참고로\s*말씀드리(?:자면|면)|다시\s*한번\s*강조드리면)"
+    r"|(?P<conversational>(?:얘기|이야기)(?:였|입|이|를|가)[가-힣]*|(?:거|건)잖(?:아요|습니까)|인\s*셈이죠)"
+    r"|(?P<referent>(?<![가-힣])(?:(?:이|그|저|해당)\s+(?:돈|금액|부분|건|일)|(?:받은|보낸|빌린|맡긴)\s+돈)"
+    r"(?=$|[\s.,?!|]|으로|에서|까지|[은는이가을를에만도과와의로]))"
+)
+
+
+def mail_view(scan_text: str, protected: list[dict]) -> str:
+    """Hide envelope fields and quoted tails without moving any offsets."""
+    visible, _ = mask_preserving_offsets(scan_text, MAIL_HEADER)
+    for span in protected:
+        if span["kind"] in {"forwarded", "signature"}:
+            start = span["start"]
+            visible = visible[:start] + re.sub(r"[^\r\n]", " ", visible[start:])
+    return visible
+
+
+# Reading aids, not a parser or a verdict. Compare the function of a polite
+# ending while retaining the original expression and its exact offsets.
+# Shared with the before/after reader. Capture the full prohibition before
+# looking for the shorter imperative or a positive pledge.
+MAIL_PROHIBITION = (
+    r"지\s*마(?:시기를|시고|세요|십시오|시기|시길|실|시오)|지\s*말(?:고|아|도록)|지\s*맙시다"
+    r"|불가(?=입니다|합니다|하므로|하겠습니다|[ .,]|$)"
+)
+_MAIL_ACT = re.compile(
+    r"(?P<허용>(?:않(?:으)?셔도|주셔도|셔도|어도|아도|해도|여도|빼도|내도|봐도|줘도)\s*"
+    r"(?:좋(?:겠)?습니다|됩니다|되겠습니다|괜찮습니다|무방합니다|될\s*것\s*같습니다))"
+    r"|(?P<부탁>주(?:시(?:겠(?:습니까|어요|는지요)|지요|기\s*바랍니다|면\s*(?:감사하|고맙|좋)겠습니다)"
+    r"|십시오|세요|심\s*좋겠습니다)|(?:부탁|요청)(?:을\s*)?(?:드립|합)니다"
+    r"|(?:참고|확인|검토)\s*바랍니다|주셨으면\s*(?:합니다|좋겠습니다)"
+    r"|주실\s*수\s*있(?:을까요|으실까요|으시겠습니까))"
+    r"|(?P<제안>(?:하면|보면|시면|으면|다면)\s*(?:어떨까요|어떨까\s*합니다|어떻겠습니까|좋겠습니다)"
+    r"|(?:는|은)\s*편이\s*좋겠습니다|(?:할|릴|볼)까요|어떨까요|어떻겠습니까|하시지요|보시지요)"
+    r"|(?P<문의>가능하(?:신가요|실까요|십니까)|(?:면|해도)\s*될(?:지요|까요)|괜찮을(?:지요|까요))"
+    r"|(?P<공동>합시다|봅시다|둡시다|냅시다|받읍시다|맡읍시다|보냅시다)"
+    r"|(?P<약속>(?:하|보|고치|다듬|옮기|쓰|맡|잡|두|보내|받|내|알리|돕|뵙|올리|말씀드리|드리)겠습니다"
+    r"|(?<![가-힣])가겠습니다|(?:하|보|맡|드리|보내|알리)기로\s*했습니다"
+    r"|(?:할|볼|드릴|맡을|보낼|말씀드릴)게요)"
+    r"|(?P<부정표현>(?:동의|찬성|반대|승낙|수락)하(?:지|지는)\s*(?:않|못)[가-힣]*|"
+    r"(?<![가-힣])(?:안|못)[ \t]+(?:동의|찬성|반대|승낙|수락)[가-힣]*)"
+    r"|(?P<반대>(?<![가-힣])(?:비|부)[ \t]*동의(?:합니다|하겠습니다|했습니다|드립니다|입니다)|반대(?:합니다|하겠습니다|했습니다))"
+    r"|(?P<미확정>(?<![가-힣])미[ \t]*동의(?:입니다|합니다|했습니다)?|(?:동의|승낙|수락)(?:\s*여부)?(?:가|는)?\s*미정)"
+    r"|(?P<동의>(?<![가-힣])(?:동의|찬성|승낙|수락)(?:합니다|하겠습니다|했습니다|드립니다))"
+    r"|(?P<이견없음>(?:이견|다른\s*의견|이의)(?:이|은)?\s*없(?:으십니다|습니다|었습니다))"
+    r"|(?P<이해>이해(?:했습니다|하였습니다))"
+    r"|(?P<완료>(?:다듬었|나눴|옮겼|고쳤|보냈|썼|맡았|드렸)습니다|(?:첨부|작성|제출|요청|발송|회람|수정|접수|처리|전달|공유)(?:했|하였)(?:습니다|어요)|잡았습니다|끝냈습니다)"
+    rf"|(?P<금지>{MAIL_PROHIBITION})"
+    r"|(?P<기한>늦어도|(?:(?:제출|신청|회신|최종)\s*)?기한|마감(?:일|시각))"
+    r"|(?P<희망시점>가능하면|가능하시다면|가급적|목표(?:일|로))"
+    r"|(?P<지시>(?:하|보|내)십시오|(?:하|보)세요)"
+)
+_MAIL_EXCLUDE = re.compile(
+    r"(?:감사|고맙|고생|불가|수고|유념|행복|건강|안녕|평안|조심|다행이|가능|타당|적절|곤란|어렵|위험|필요|다행|바람직|중요|좋아|[어아해]야\s*)$"
+)
+
+
+def mail_actions(masked: str, protected: list[dict]) -> list[dict]:
+    """Index visible speech acts without identifying sender or addressee."""
+    visible, _ = mask_preserving_offsets(masked, QUESTION_SKIP)
+    items = []
+    offset = 0
+    for i, raw in enumerate(visible.splitlines(keepends=True), 1):
+        for match in _MAIL_ACT.finditer(raw):
+            start, end = offset + match.start(), offset + match.end()
+            if overlaps_protected(start, end, protected):
+                continue
+            if match.lastgroup in {"약속", "지시"} and _MAIL_EXCLUDE.search(raw[max(0, match.start()-16):match.start()]):
+                continue
+            items.append({"line": i, "start": start, "end": end, "cue": match.lastgroup,
+                          "evidence": match.group()})
+        offset += len(raw)
+    return items
+
+
+def _title_type(title: str) -> str:
+    if re.match(r"^(?:고객님|의뢰인|귀사|여러분|담당자님)(?:께서|에게|에서|이|가|은|는|의|[,，]|\s|$)", title):
+        return "address"
+    if title.endswith(("?", "？")):
+        return "question"
+    if title.endswith(("다면", "라면", "시면", "셨으면")):
+        return "conditional"
+    if title.endswith(("이유", "까닭", "어떻게", "어떨지", "하는 법")):
+        return "explanation"
+    if title.endswith("관련"):
+        return "related"
+    return "topic"
+
+
+def client_review(text: str, masked: str, protected: list[dict[str, object]]) -> dict:
+    """Index likely headings separately from prose. Never assign an error or edit."""
+    headings, wording = [], []
+    # Keep offsets into the original text even across CRLF and protected blocks.
+    visible, _ = mask_preserving_offsets(masked, QUESTION_SKIP)
+    blocks = [s for s in protected if s["kind"] in {"user", "quotation", "protected_block", "blockquote", "role_marker"}]
+    lines = visible.splitlines(keepends=True)
+    previous_content = None
+    last_content = max((i for i, line in enumerate(lines) if line.strip()), default=-1)
+    offset = 0
+    for i, raw in enumerate(lines):
+        pos = offset
+        offset += len(raw)
+        line = raw.strip()
+        if not line:
+            continue
+        follows_heading = headings and headings[-1]["line"] == previous_content
+        previous_content = i + 1
+        if follows_heading and re.match(r"별도로(?:[,，]|\s|$)", line):
+            a = pos + len(raw) - len(raw.lstrip())
+            if not overlaps_protected(a, a + 3, protected):
+                wording.append({"line": i + 1, "start": a, "end": a + 3,
+                                "cue": "transition", "evidence": text[a:a+3]})
+        # List and table cells can contain client-facing judgments.
+        for match in MAIL_WORDING.finditer(raw.rstrip("\r\n")):
+            a, b = pos + match.start(), pos + match.end()
+            if not overlaps_protected(a, b, protected):
+                wording.append({"line": i + 1, "start": a, "end": b, "cue": match.lastgroup,
+                                "evidence": text[a:b]})
+        if MAIL_SKIP.match(line) or "|" in line:
+            continue
+        start = pos + len(raw) - len(raw.lstrip())
+        end = start + len(line)
+        explicit = HEADING.match(line)
+        title = explicit.group(2).strip() if explicit else line
+        outer = MAIL_STRONG.fullmatch(title)
+        if outer:
+            title = outer.group(2).strip()
+        number = MAIL_NUMBER.match(title)
+        if number:
+            title = title[number.end():].strip()
+        bold = outer or MAIL_STRONG.fullmatch(title)
+        if bold and not outer:
+            title = bold.group(2).strip()
+        if not explicit and re.search(r"(?:주시겠습니까|주실까요|가능하실까요|수 있을까요)[?？]$", title):
+            continue
+        if not (explicit or bold or number) and ("**" in title or "__" in title or title.startswith("만약 ") or re.search(r"(?:하신다면|하시면)$", title)):
+            continue
+        own_line = (i == 0 or not lines[i - 1].strip() or
+                    (headings and headings[-1]["line"] == i)) and i < last_content
+        isolated = own_line and (not lines[i + 1].strip() or re.search(
+            r"(?:기한|절차|기간|사유|요건|책임|방법|범위|효력|여부|조건|방향|의무|관련|이유|경우|다면|회신|답변|요청|검토|금액|사항)$", title))
+        # Plain mail loses Markdown markers. Include separate, short label-like lines.
+        label = (0 < len(title) <= 64 and not title.endswith((".", "!", "。", "！", "니다", "세요", "드림", "올림"))
+                 and not re.search(r"(?:님[,，]?|드림|올림|감사합니다)[.!。]?$", title)
+                 and any(c.isalpha() for c in title) and not HORIZONTAL_RULE.fullmatch(title))
+        # A short paragraph ending in a real request can look like a plain title.
+        if not (explicit or bold or number):
+            label = (label and not re.search(r"[.!?。！？]\s|(?:주시겠습니까|주실까요)[?？]$", title)
+                     and not re.fullmatch(r"([*_])[^*_]+\1", title))
+        intact = raw.rstrip("\r\n") == text[pos:offset].rstrip("\r\n")
+        if intact and (explicit or (label and (number or bold or isolated))) and not overlaps_protected(start, end, blocks):
+            kind = "heading" if explicit else "numbered" if number else "bold" if bold else "plain"
+            headings.append({"line": i + 1, "start": start, "end": end, "kind": kind,
+                             "cue": _title_type(title), "evidence": text[start:end]})
+    return {"headings": headings, "wording": wording}
+
+
 def input_warnings(text: str) -> list[str]:
     starts = len(PROTECT_START.findall(text))
     ends = len(PROTECT_END.findall(text))
@@ -747,6 +936,10 @@ def scan(
     if skipped:
         skipped_ids = ", ".join(item["rule_id"] for item in skipped)
         scope_warnings.append(f"{len(skipped)}개 규칙을 스캔하지 않았습니다 ({skipped_ids}). 이 결과는 해당 규칙군의 전수 진단이 아닙니다.")
+    correspondence = mail_view(scan_text, protected)
+    exclusions = [{"kind": s["kind"], "start": s["start"], "end": s["end"],
+                   "line": line_column(text, s["start"])[0]}
+                  for s in protected if s["kind"] in {"signature", "forwarded"}]
     return {
         "schema_version": "0.3",
         "kind": "style-candidate-scan",
@@ -770,7 +963,10 @@ def scan(
         "allowed_cross_document_repeats": allowed_repeats,
         "per_sentence_rule_distribution": sentence_rule_distribution(active_findings),
         "structural_summary": {
-            "question_locations": question_locations(scan_text, protected),
+            "mail_exclusions": exclusions,
+            "mail_actions": mail_actions(correspondence, protected),
+            "client_review": client_review(text, correspondence, protected),
+            "question_locations": question_locations(correspondence, protected),
             "paragraph_count": len(structure),
             "body_paragraph_count": sum(item["kind"] == "body" for item in structure),
             "paragraph_rhythm": paragraph_rhythm(structure, scan_text),
@@ -837,6 +1033,9 @@ def scan_manifest(
             {
                 "characters": result["characters"],
                 "input_sha256": result["input_sha256"],
+                "mail_exclusions": result["structural_summary"]["mail_exclusions"],
+                "mail_actions": result["structural_summary"]["mail_actions"],
+                "client_review": result["structural_summary"]["client_review"],
                 "question_locations": result["structural_summary"]["question_locations"],
                 "finding_count": len(result["findings"]),
                 "candidate_finding_count": sum(result["counts"].values()),
@@ -894,6 +1093,32 @@ def scan_manifest(
     }
 
 
+def mail_brief(result: dict) -> str:
+    """A short index into a single draft. No free text or automatic findings."""
+    s = result["structural_summary"]
+    groups = {}
+    for m in s["mail_actions"]:
+        groups.setdefault(m["cue"], set()).add(m["line"])
+    lines = ["상대의 마지막 질문과 답장의 첫 문장을 이어 읽습니다."]
+    lines.extend(f"{cue} 후보  {', '.join(map(str, sorted(rows)))}행" for cue, rows in groups.items())
+    if not groups:
+        lines.append("표시된 표현이 없습니다. 답이 빠졌거나 달라진 곳은 직접 대조합니다.")
+    if "이견없음" in groups:
+        lines.append("이견이 없다는 말만으로 적극적인 찬성까지 단정하지 않습니다.")
+    if {"동의", "반대", "부정표현", "미확정", "이해"}.intersection(groups):
+        lines.append("취지를 이해했다는 말과 동의·반대 의사를 구별합니다. 부정 표현까지 읽습니다.")
+    if {"약속", "공동", "완료"}.intersection(groups):
+        lines.append("제안 단계에서 일을 맡거나 이미 끝냈다고 썼는지 봅니다.")
+    if {"부탁", "지시", "허용", "금지"}.intersection(groups):
+        lines.append("수신자가 실제로 해야 할 일과 선택할 수 있는 일을 나눠 읽습니다.")
+    if {"기한", "희망시점"}.intersection(groups):
+        lines.append("희망일과 확정 기한이 각각 어느 일에 붙는지 확인합니다.")
+    for item in s["mail_exclusions"]:
+        lines.append(f"{item['line']}행부터 서명·전달 이력으로 제외했습니다. 직접 쓴 답이 섞였는지 확인합니다.")
+    lines.append("표시는 오류 판정이 아닙니다. 숫자의 기준과 근거, 제목, 마지막 부탁도 확인합니다.")
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -905,8 +1130,11 @@ def main() -> int:
     parser.add_argument("--provenance", choices=PROVENANCES, default="unknown", help="입력의 작성·편집 내력")
     parser.add_argument("--protect-file", type=Path, help="줄마다 추가 보호할 문자열")
     parser.add_argument("--allow-profile", type=Path, help="규칙별 장르 예외를 선언한 JSON 파일")
-    parser.add_argument("--output", type=Path, help="JSON 결과 파일; 생략하면 표준 출력")
+    parser.add_argument("--mail-brief", action="store_true", help="단일 업무 메일의 재독용 행 번호와 질문을 텍스트로 출력")
+    parser.add_argument("--output", type=Path, help="결과 파일. 생략하면 표준 출력")
     args = parser.parse_args()
+    if args.mail_brief and (args.manifest or args.scope_note):
+        parser.error("메일 요약은 한 원고만 읽습니다. 다파일·범위 기록에는 기본 JSON 출력을 사용하세요.")
     if args.manifest:
         result = scan_manifest(args.manifest, translation_source=args.translation_source, provenance=args.provenance, extra_values=custom_values(args.protect_file), allow_profile=load_allow_profile(args.allow_profile))
     else:
@@ -914,7 +1142,7 @@ def main() -> int:
         result = scan(text, translation_source=args.translation_source, provenance=args.provenance, extra_values=custom_values(args.protect_file), allow_profile=load_allow_profile(args.allow_profile))
     if args.scope_note:
         result["scope_note"] = args.scope_note
-    rendered = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+    rendered = mail_brief(result) if args.mail_brief else json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(rendered, encoding="utf-8")
     else:

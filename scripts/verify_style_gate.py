@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from meaning_review import meaning_review
 from protected_spans import custom_values
 from scan_style import PROVENANCES, load_allow_profile, scan
 from verify_protected_spans import verify
@@ -107,9 +108,11 @@ def gate(
         "check_scope": "protected_values_and_adjudication_binding",
         "editorial_status": "not_assessed",
         "status": status,
+        "meaning_check": "미판정. 문체·보호 항목 검사와 별도로 원문·요청·수정문을 대조합니다.",
         "target_rules": target_rules,
         "provenance": provenance,
         "protected": protected,
+        "meaning_review": meaning_review(before, after, before_scan, after_scan, extra_values),
         "before_counts": before_scan["counts"],
         "after_counts": after_scan["counts"],
         "before_allowed_counts": before_scan["allowed_counts"],
@@ -131,6 +134,57 @@ def gate(
     }
 
 
+def meaning_brief(result: dict) -> str:
+    """Short location index. Never echo sentences or unclassified user data."""
+    review = result["meaning_review"]
+    lines = [
+        "문체·보호 항목 검사 " + result["status"] + "  |  뜻과 발신 적합성은 미판정",
+        "먼저 받은 요청과 답을 맞춰 봅니다. 바꿀 권한이 없는 약속과 조건은 원문을 따릅니다.",
+    ]
+    if review["counts"]["first"]:
+        lines[0] = (f"뜻을 먼저 대조할 곳 {review['counts']['first']}곳  |  뜻과 발신 적합성은 미판정"
+                    f"  |  문체·보호 항목 검사 {result['status']}")
+    if result["protected"]["missing"]:
+        lines.append("보호 항목 누락이 있습니다. 보호 항목 목록과 실제 두 원고를 대조합니다.")
+    if review["quotation_lines"]:
+        locations = ", ".join(f"{a}행 → {b}행" for a, b in review["quotation_lines"])
+        lines.append(f"인용 표시가 바뀐 곳  {locations}")
+        lines.append("문구가 같아도 인용 주체가 달라 보일 수 있습니다. 인용 부호와 출처를 대조합니다.")
+    sections = {"first": "뜻이 바뀔 수 있는 곳", "scope": "추가·삭제 또는 문장 나눔·합침",
+                "compare": "그 밖의 표현 변화", "context": "앞뒤 문맥"}
+
+    def where(rows):
+        values = sorted({r["line"] for r in rows})
+        return ",".join(map(str, values)) + "행" if values else "없음"
+
+    for key, title in sections.items():
+        selected = [p for p in review["pairs"] if p["priority"] == key]
+        if not selected:
+            continue
+        lines.append(f"{title} {len(selected)}곳")
+        groups = {}
+        for pair in selected:
+            pos = f"{where(pair['before'])} → {where(pair['after'])}"
+            if pair["whole_passage"]:
+                pos += " (문장 범위)"
+            groups.setdefault(pair["question"], set()).add(pos)
+        for question, places in groups.items():
+            lines.append(" / ".join(sorted(places)) + "  " + question)
+    if review["moved"]:
+        positions = ", ".join(f"{m['from_sentence']}→{m['to_sentence']}" for m in review["moved"])
+        lines.append(f"문장 순서 {positions}  ‘먼저’나 ‘그 경우’가 가리키는 곳을 확인합니다.")
+    if review["other_lines"]:
+        def indices(key):
+            numbers = {n for row in review["other_lines"] for n in row[key]}
+            return ", ".join(map(str, sorted(numbers))) or "없음"
+        lines.append(f"미분류 변경 행  원문 {indices('before')} / 수정문 {indices('after')}")
+    if result["before_sha256"] != result["after_sha256"]:
+        lines.append("표시 밖의 변경과 인용·서명·제목도 직접 읽습니다. 전체 위치와 단서는 기본 JSON에 있습니다.")
+    else:
+        lines.append("입력한 두 텍스트가 같습니다. 답이 충분한지는 받은 질문과 대조합니다.")
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before", type=Path, required=True)
@@ -143,6 +197,8 @@ def main() -> int:
     parser.add_argument("--provenance", choices=PROVENANCES, default="unknown")
     parser.add_argument("--protect-file", type=Path)
     parser.add_argument("--allow-profile", type=Path)
+    parser.add_argument("--meaning-brief", action="store_true",
+                        help="회신 대조용 행 번호와 읽을 질문만 표시 (종료 코드는 기존 문체·보호 항목 검사 기준)")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     result = gate(
@@ -157,7 +213,7 @@ def main() -> int:
         adjudication=json.loads(args.adjudication.read_text(encoding="utf-8")) if args.adjudication else None,
         expected_before_sha256=args.expected_before_sha256,
     )
-    rendered = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+    rendered = meaning_brief(result) if args.meaning_brief else json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(rendered, encoding="utf-8")
     else:

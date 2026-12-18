@@ -83,6 +83,17 @@ AI 티가 나는 상투적 전개·기계적 병렬·번역투만 진단해 줘.
 
 선택 없이 임의로 적용하지 않습니다. 이미 `P1로 다듬어 줘`처럼 골랐다면 메뉴와 선택을 알리고 그대로 진행합니다. 새 문서에는 이전 선택을 자동으로 넘기지 않으며 취소도 가능합니다. ‘문체 변경 없음’을 고르면 새 문체를 적용하지 않고 원래 요청한 작업을 진행합니다. 실행 방식의 기본값을 문체 선택 답으로 간주하지 않습니다. 문체를 골랐어도 `검수만`이라는 수정 제한은 그대로입니다.
 
+[업무 메일](references/correspondence.md)을 다듬을 때는 상대가 물은 내용과 답장을 먼저 맞춰 봅니다. 가령 ‘도면부터 보내 달라’는 부탁을 ‘도면만 보내 달라’로 고치면 나머지 자료는 보내지 않아도 된다고 읽힐 수 있습니다. 검수만 맡기면 이런 차이를 짚고 대안을 드립니다. 직접 반영을 맡기면 원래 부탁의 범위를 지켜 고친 문안을 먼저 드립니다. 짧은 동의나 정정은 그대로 둘 수 있습니다. 도구는 메일 계정에 접속하거나 메일을 보내지 않습니다.
+
+한 통의 초안과 두 판본의 대조에 각각 다음 명령을 쓸 수 있습니다.
+
+```sh
+python3 scripts/scan_style.py --input draft.md --mail-brief
+python3 scripts/verify_style_gate.py --before draft.md --after edited.md --meaning-brief
+```
+
+두 번째 명령은 먼저 볼 대목과 그 이유를 행 번호로 알려 줍니다. 자리만 옮긴 문장에는 원래 문장 번호와 옮긴 뒤의 문장 번호가 나옵니다. 원고와 수정문은 출력하지 않습니다. 기간의 기준, 일의 순서, 요일별 업무도 대조합니다. 문장이 나뉘거나 합쳐지면 조건이 빠지거나 새 약속이 생겼는지 확인합니다. 종료 코드가 0이어도 뜻이 달라졌을 수 있습니다. 상세한 문장과 단서를 보려면 `--meaning-brief`를 빼고 `meaning_review.pairs`를 봅니다. 상세 출력에는 본문이 들어갈 수 있습니다. 형식 검사가 통과해도 문장의 뜻과 발송 적합성은 별도로 확인해야 합니다.
+
 ```sh
 python3 scripts/style_select.py --format text
 python3 scripts/style_select.py --choice P1 --task revise --execution apply
@@ -113,6 +124,8 @@ python3 scripts/style_select.py --choice P1 --task revise --execution apply
     python3 scripts/scan_style.py --input draft.txt
     python3 scripts/verify_style_gate.py --before draft.txt --after edited.txt --target-rule KH-S02
     python3 scripts/verify_strength_ledger.py --baseline draft.txt --candidate edited.txt --ledger strength-ledger.json
+
+`verify_style_gate.py`에서 [보호값](references/protected-spans.md)이 빠지거나 표기가 달라지면 보류합니다. 같은 액수나 기간으로 읽히는 일부 변경은 `protected.notation_changes`에도 표시합니다. [바뀐 문장](references/contextual-verification.md#바뀐-문장을-읽는-순서)은 `meaning_review.pairs`에서 교정 전후를 나란히 볼 수 있습니다. 예를 들어 두 회사의 회신 기한이 서로 바뀌어도 숫자는 모두 남을 수 있습니다. 이런 문장은 편집자가 대조하며 자동 통과 여부에 반영하지 않습니다.
 
 장르가 요구하는 제목의 대조·약어 병기처럼 반복 보존할 후보는 문단을 통째로 잠그지 말고 rule-level allowlist로 분리합니다. 후보는 결과에 남고, 일반 후보(`counts`)와 장르 예외(`allowed_counts`)만 나뉩니다.
 
